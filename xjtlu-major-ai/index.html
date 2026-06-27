@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="西交利物浦大学选专业 AI 咨询助手" />
+  <title>西浦选专业 AI 助手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #5b5bd6;
+      --primary-dark: #4545ba;
+      --primary-soft: #ededff;
+      --ink: #202235;
+      --muted: #686b80;
+      --line: rgba(91, 91, 214, 0.13);
+      --card: rgba(255, 255, 255, 0.88);
+      --shadow: 0 24px 70px rgba(41, 43, 92, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(128, 133, 255, 0.22), transparent 30%),
+        radial-gradient(circle at 90% 26%, rgba(94, 211, 194, 0.17), transparent 28%),
+        linear-gradient(145deg, #f5f5ff 0%, #f7fbff 48%, #f5faf9 100%);
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      opacity: 0.34;
+      background-image: radial-gradient(rgba(91, 91, 214, 0.22) 0.7px, transparent 0.7px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+    }
+
+    .page-shell {
+      width: min(960px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 64px 0 36px;
+    }
+
+    .hero {
+      max-width: 720px;
+      margin: 0 auto 34px;
+      text-align: center;
+    }
+
+    .brand-mark {
+      display: inline-block;
+      width: 58px;
+      height: 58px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(79, 79, 200, 0.28);
+    }
+
+    .brand-mark img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      content: "";
+      border-radius: 50%;
+      background: #47bca9;
+      box-shadow: 0 0 0 5px rgba(71, 188, 169, 0.12);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 6vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -0.045em;
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 17px auto 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .workspace {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .input-card {
+      padding: 28px;
+    }
+
+    .card-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-label strong {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+    }
+
+    .card-label svg {
+      width: 19px;
+      height: 19px;
+      color: var(--primary);
+    }
+
+    .hint {
+      color: #9294a7;
+      font-size: 13px;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 148px;
+      resize: vertical;
+      padding: 18px 19px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      outline: none;
+      background: rgba(248, 248, 255, 0.76);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.65;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    textarea::placeholder {
+      color: #a1a3b4;
+    }
+
+    textarea:focus {
+      border-color: rgba(91, 91, 214, 0.5);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(91, 91, 214, 0.09);
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 17px;
+    }
+
+    .suggestion {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    button {
+      display: inline-flex;
+      min-width: 140px;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 22px;
+      color: white;
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #6868e4, #4d4dc2);
+      box-shadow: 0 10px 22px rgba(77, 77, 194, 0.23);
+      font: inherit;
+      font-weight: 700;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(77, 77, 194, 0.28);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(91, 91, 214, 0.25);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.72;
+    }
+
+    button svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .spinner {
+      display: none;
+      width: 17px;
+      height: 17px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    button.loading .button-icon {
+      display: none;
+    }
+
+    button.loading .spinner {
+      display: block;
+    }
+
+    .answer-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      min-height: 190px;
+      padding: 28px;
+    }
+
+    .assistant-avatar {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      color: var(--primary);
+      border-radius: 14px;
+      background: var(--primary-soft);
+    }
+
+    .assistant-avatar svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .answer-heading {
+      margin: 1px 0 10px;
+      font-size: 15px;
+    }
+
+    #answer {
+      min-height: 92px;
+      color: #505367;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+
+    #answer > :first-child {
+      margin-top: 0;
+    }
+
+    #answer > :last-child {
+      margin-bottom: 0;
+    }
+
+    #answer p {
+      margin: 0 0 13px;
+    }
+
+    #answer h3 {
+      margin: 24px 0 10px;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    #answer strong {
+      color: #35384d;
+      font-weight: 750;
+    }
+
+    #answer ul,
+    #answer ol {
+      margin: 10px 0 16px;
+      padding-left: 1.5em;
+    }
+
+    #answer li {
+      margin: 6px 0;
+      padding-left: 0.2em;
+    }
+
+    #answer li::marker {
+      color: var(--primary);
+    }
+
+    #answer hr {
+      height: 1px;
+      margin: 24px 0;
+      border: 0;
+      background: var(--line);
+    }
+
+    #answer code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    #answer a {
+      color: var(--primary-dark);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    #answer.is-placeholder {
+      color: #9294a7;
+    }
+
+    .thinking {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .thinking-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .thinking-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .thinking-dots i:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .thinking-dots i:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .disclaimer {
+      display: flex;
+      max-width: 790px;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 23px auto 0;
+      padding: 0 12px;
+      color: #7a7d8f;
+      font-size: 12.5px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .disclaimer svg {
+      width: 16px;
+      min-width: 16px;
+      margin-top: 2px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        width: min(100% - 24px, 960px);
+        padding: 34px 0 24px;
+      }
+
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .brand-mark {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 14px;
+        border-radius: 15px;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+
+      .hero p {
+        margin-top: 13px;
+        font-size: 15px;
+      }
+
+      .card {
+        border-radius: 19px;
+      }
+
+      .input-card,
+      .answer-card {
+        padding: 20px;
+      }
+
+      .card-label {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      textarea {
+        min-height: 134px;
+      }
+
+      .input-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .answer-card {
+        grid-template-columns: 36px 1fr;
+        gap: 13px;
+        min-height: 170px;
+      }
+
+      .assistant-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+      }
+
+      .disclaimer {
+        padding: 0 5px;
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <div class="brand-mark">
+        <img src="assets/xjtlu-mascot.jpg" alt="西浦小鸡吉祥物" />
+      </div>
+      <div class="eyebrow">XJTLU Major Guide</div>
+      <h1>西浦选专业 AI 助手</h1>
+      <p>说说你的兴趣、擅长科目和未来方向，让 AI 帮你梳理思路，找到更适合自己的专业选择。</p>
+    </header>
+
+    <section class="workspace" aria-label="专业咨询">
+      <div class="card input-card">
+        <div class="card-label">
+          <strong>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5.3 4v-4.6A2.5 2.5 0 0 1 4 13.5v-8Z" />
+            </svg>
+            告诉我你的想法
+          </strong>
+          <span class="hint">描述越具体，建议越有针对性</span>
+        </div>
+
+        <textarea id="question" placeholder="例如：我喜欢数学和编程，未来想从事数据分析，但也希望课程有一定商业应用，西浦哪些专业可能适合我？" aria-label="输入你的专业咨询问题"></textarea>
+
+        <div class="input-actions">
+          <span class="suggestion">可从兴趣、优势学科、职业方向等角度描述</span>
+          <button id="askButton" type="button" onclick="askAI()">
+            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m5 12 14-7-4.5 14-3-5.5L5 12Z" />
+              <path d="m11.5 13.5 3-3" />
+            </svg>
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="button-text">开始分析</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card answer-card">
+        <div class="assistant-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 4.5h6M12 2v2.5M6.5 7h11A2.5 2.5 0 0 1 20 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-7A2.5 2.5 0 0 1 6.5 7Z" />
+            <path d="M8.5 12h.01M15.5 12h.01M9 15.5c1.7 1 4.3 1 6 0" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="answer-heading">AI 分析建议</h2>
+          <div id="answer" class="is-placeholder" role="status" aria-live="polite">回答会显示在这里。准备好后，点击“开始分析”吧。</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="disclaimer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 10.5V16M12 7.5h.01" />
+      </svg>
+      <span>免责声明：AI 建议仅供选专业思路参考，不构成官方课程或升学指导。具体培养方案、入学要求及专业信息，请以西交利物浦大学官网和 Academic Advisor 的最新说明为准。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    function escapeHtml(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderInlineMarkdown(text) {
+      return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function fallbackMarkdown(markdown) {
+      const lines = markdown.split(/\r?\n/);
+      const output = [];
+      let listOpen = false;
+
+      const closeList = () => {
+        if (listOpen) {
+          output.push("</ul>");
+          listOpen = false;
+        }
+      };
+
+      for (const line of lines) {
+        if (/^\s*---+\s*$/.test(line)) {
+          closeList();
+          output.push("<hr>");
+        } else if (/^\s*###\s+/.test(line)) {
+          closeList();
+          output.push(`<h3>${renderInlineMarkdown(line.replace(/^\s*###\s+/, ""))}</h3>`);
+        } else if (/^\s*-\s+/.test(line)) {
+          if (!listOpen) {
+            output.push("<ul>");
+            listOpen = true;
+          }
+          output.push(`<li>${renderInlineMarkdown(line.replace(/^\s*-\s+/, ""))}</li>`);
+        } else {
+          closeList();
+          if (line.trim()) {
+            output.push(`<p>${renderInlineMarkdown(line)}</p>`);
+          }
+        }
+      }
+
+      closeList();
+      return output.join("");
+    }
+
+    function renderMarkdown(markdown, target) {
+      const html = window.marked
+        ? window.marked.parse(markdown, { breaks: true, gfm: true })
+        : fallbackMarkdown(markdown);
+      const template = document.createElement("template");
+      template.innerHTML = html;
+
+      template.content.querySelectorAll("script, style, iframe, object, embed, link, meta, img").forEach((element) => {
+        element.remove();
+      });
+
+      template.content.querySelectorAll("*").forEach((element) => {
+        for (const attribute of [...element.attributes]) {
+          if (attribute.name.startsWith("on") || attribute.name === "style" || attribute.name === "srcdoc") {
+            element.removeAttribute(attribute.name);
+          }
+        }
+
+        if (element.tagName === "A") {
+          const href = element.getAttribute("href") || "";
+          if (!/^(https?:|mailto:|#)/i.test(href)) {
+            element.removeAttribute("href");
+          }
+          element.setAttribute("target", "_blank");
+          element.setAttribute("rel", "noopener noreferrer");
+        }
+      });
+
+      target.replaceChildren(template.content.cloneNode(true));
+    }
+
+    async function askAI() {
+      const question = document.getElementById("question").value;
+      const answerBox = document.getElementById("answer");
+      const askButton = document.getElementById("askButton");
+      const buttonText = askButton.querySelector(".button-text");
+
+      if (!question.trim()) {
+        answerBox.classList.remove("is-placeholder");
+        answerBox.innerText = "请先输入你的问题。";
+        document.getElementById("question").focus();
+        return;
+      }
+
+      askButton.disabled = true;
+      askButton.classList.add("loading");
+      buttonText.innerText = "分析中";
+      answerBox.classList.remove("is-placeholder");
+      answerBox.innerHTML = `
+        <span class="thinking">
+          AI 正在分析中
+          <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </span>
+      `;
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            question: question
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`请求失败：${response.status}`);
+        }
+
+        const data = await response.json();
+        renderMarkdown(data.answer, answerBox);
+      } catch (error) {
+        answerBox.innerText = "暂时无法获取回答，请确认后端服务和 LM Studio 均已正常运行。";
+        console.error(error);
+      } finally {
+        askButton.disabled = false;
+        askButton.classList.remove("loading");
+        buttonText.innerText = "开始分析";
+      }
+    }
+
+    document.getElementById("question").addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        askAI();
+      }
+    });
+  </script>
+</body>
+</html>
